@@ -4,9 +4,9 @@ const api = axios.create({
   baseURL: "https://jsonplaceholder.typicode.com",
 });
 
-export const fetchPosts = async (pagenumber) => {
+export const fetchPosts = async (page) => {
   try {
-    const response = await api.get(`/posts?_start=${pagenumber}&_limit=4`);
+    const response = await api.get(`/posts?_start=${page}&_limit=4`);
     return response.status === 200 ? response.data : [];
   } catch (error) {
     console.log(error);

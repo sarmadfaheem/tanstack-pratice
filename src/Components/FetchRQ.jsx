@@ -4,20 +4,24 @@ import { Link, NavLink } from "react-router-dom";
 import { useState } from "react";
 
 function FetchRQ() {
-  const [pagenumber, setPageNumber] = useState(0);
+  const [page, setPage] = useState(0);
 
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
-    queryKey: ["posts", pagenumber],
-    queryFn: () => fetchPosts(pagenumber),
+    queryKey: ["posts", page],
+    queryFn: () => fetchPosts(page),
   });
 
   const deletemutation = useMutation({
     mutationFn: (id) => deletePost(id),
-    onSuccess: (id) => {
-      queryClient.setQueryData(["posts", pagenumber], (curElem) => {
-        return curElem?.filter((post) => post.id !== id);
+    onSuccess: (data, id) => {
+      queryClient.setQueryData(["posts", page], (curElem) => {
+        console.log(curElem);
+        const filteredArr = curElem?.filter((post) => post.id !== id);
+
+        console.log("filteredArr", filteredArr);
+        return filteredArr;
       });
     },
   });
@@ -25,7 +29,7 @@ function FetchRQ() {
   const updatemutation = useMutation({
     mutationFn: (id) => updatePost(id),
     onSuccess: (data, id) => {
-      queryClient.setQueryData(["posts", pagenumber], (posts) => {
+      queryClient.setQueryData(["posts", page], (posts) => {
         return posts?.map((post) => {
           return post.id === id ? { ...post, title: data.data.title } : post;
         });
@@ -60,17 +64,17 @@ function FetchRQ() {
         );
       })}
       <button
-        disabled={pagenumber === 0 ? true : false}
+        disabled={page === 0 ? true : false}
         onClick={() => {
-          setPageNumber((prev) => prev - 4);
+          setPage((prev) => prev - 4);
         }}
       >
         Prev
       </button>
-      <p>{pagenumber / 4 + 1}</p>
+      <p>{page / 4 + 1}</p>
       <button
         onClick={() => {
-          setPageNumber((prev) => prev + 4);
+          setPage((prev) => prev + 4);
         }}
       >
         Next
